@@ -1,7 +1,7 @@
 ## 2. The Architecture (How it Works)
 The pipeline is split into two distinct tiers, ensuring both strict safety and intelligent semantic analysis:
 
-![Yubi Auditor Architecture](architecture.png)
+![Yubi Auditor Architecture](C:\Users\HP\yubi-challenge\architecture.jpg)
 
 ### Tier 1: Deterministic Hard Rules (H1–H6)
 Some policies are absolute. The agent must verify identity *before* disclosing a balance (H1). It must disclose that the call is recorded within the first 3 turns (H2). It must never read a Luhn-valid credit card (H3).
