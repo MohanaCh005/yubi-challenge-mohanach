@@ -3,7 +3,7 @@
 **Candidate Name:** [Mohana Keerthana Chaluvadi]
 **Institution & Roll Identifier:** [Vellore Institute of Technology, Amaravati | 23BCE8332]
 **GitHub Repository Link:** https://github.com/MohanaCh005/yubi-challenge-mohanach.git
-**Target Commit Hash:** aee1258
+**Target Commit Hash:** a8ea078
 
 ## 1. Problem Definition
 We must audit AI voice agents at scale (100k calls/day) to detect policy violations and safety breaches. The system must distinguish between deterministic process failures (e.g., verifying identity before disclosing balance) and probabilistic semantic failures (e.g., threatening tone), while providing rigorous confidence metrics for the latter.
