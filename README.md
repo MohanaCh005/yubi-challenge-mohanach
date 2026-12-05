@@ -31,4 +31,11 @@ The pipeline is split into two distinct tiers, ensuring both strict safety and i
                     ▼
              [Final Verdict]
 
+## Tier 1: Deterministic Hard Rules (H1–H6)
+Some policies are absolute. The agent must verify identity before disclosing a balance (H1). It must disclose that the call is recorded within the first 3 turns (H2). It must never read a Luhn-valid credit card (H3).
+
+How it works: We use a YAML-driven state machine. If a transcript says "Your balance is 500 rupees" at Turn 3, but "You are verified" at Turn 4, the engine catches the precedence failure and fails the call.
+
+Why: Hard rules are 100% explainable and guarantee zero false negatives for critical safety breaches.
+
              
