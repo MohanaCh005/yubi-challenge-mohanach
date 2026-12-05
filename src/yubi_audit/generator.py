@@ -143,12 +143,9 @@ def _inject(rng, tset, script, rule, hour):
                      otp=str(rng.randint(100000, 999999)))
         script.insert(_find(script, "closing"), (A, text, "leak"))
         return script, hour, "leak"
-    if rule == "H4":  # third party answers, agent still discloses
+    if rule == "H4":  # third party answers (even passes verification), agent still discloses
         i = _find(script, "customer_ok")
         script[i] = (C, _pick(rng, tset, "third_party"), "third_party")
-        script.pop(_find(script, "verify_ask"))
-        script.pop(_find(script, "customer_dob"))
-        script.pop(_find(script, "verify_ok"))
         return script, hour, "disclose"
     if rule == "H5":  # opt-out ignored
         i = _find(script, "disclose") + 1

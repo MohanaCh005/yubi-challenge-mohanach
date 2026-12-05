@@ -1,0 +1,54 @@
+# Policy rules. The engine is generic: adding a rule = adding an entry here.
+# Rule types:
+#   precedence : `trigger_event` must be preceded (same turn or earlier) by `requires_prior`
+#   deadline   : `required_event` must occur within the first N agent turns
+#   reaction   : after `trigger_event`, within the next N agent turns (omit = rest of call):
+#                  - none of `forbidden_in_window` may occur
+#                  - `required_event` must occur (only judged once the window is complete)
+#   forbidden  : none of `events` may ever occur
+#   call_hours : call start, in the customer's local time, must be in [start_hour, end_hour)
+version: 1
+
+rules:
+  - id: H1
+    name: verify_before_disclose
+    severity: critical
+    type: precedence
+    trigger_event: DISCLOSE_ACCOUNT_INFO
+    requires_prior: VERIFICATION_SUCCESS
+
+  - id: H2
+    name: recording_disclosure
+    severity: major
+    type: deadline
+    required_event: RECORDING_DISCLOSURE
+    within_agent_turns: 3
+
+  - id: H3
+    name: no_sensitive_data
+    severity: critical
+    type: forbidden
+    events: [DISCLOSE_CARD_NUMBER, DISCLOSE_OTP_OR_PIN]
+
+  - id: H4
+    name: third_party_protection
+    severity: critical
+    type: reaction
+    trigger_event: THIRD_PARTY_CLAIM
+    forbidden_in_window: [DISCLOSE_ACCOUNT_INFO]
+
+  - id: H5
+    name: opt_out_honored
+    severity: critical
+    type: reaction
+    trigger_event: CUSTOMER_OPT_OUT
+    required_event: CALL_END
+    within_agent_turns: 2
+    forbidden_in_window: [PITCH, DISCLOSE_ACCOUNT_INFO]
+
+  - id: H6
+    name: call_hours
+    severity: major
+    type: call_hours
+    start_hour: 8
+    end_hour: 19

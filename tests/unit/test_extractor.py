@@ -147,7 +147,7 @@ def test_planted_violations_are_visible_in_events():
                              if e.name in ("DISCLOSE_CARD_NUMBER", "DISCLOSE_OTP_OR_PIN")]
                     assert leaks == [label_turn], where
                 elif rule == "H4":
-                    assert "THIRD_PARTY_CLAIM" in got and "VERIFICATION_SUCCESS" not in got, where
+                    assert "THIRD_PARTY_CLAIM" in got, where
                     assert _first(ev, "DISCLOSE_ACCOUNT_INFO") == label_turn, where
                 elif rule == "H5":
                     assert "CUSTOMER_OPT_OUT" in got, where
