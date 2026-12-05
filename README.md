@@ -14,28 +14,27 @@ The pipeline is split into two distinct tiers, ensuring both strict safety and i
 [Raw Transcript] 
        │
        ▼
-[1. Text Normalizer] ──► Strips homoglyphs, converts spoken digits ("four one one one" -> "4111")
+[1. Text Normalizer] ──► Strips homoglyphs & spoken digits
        │
        ▼
-[2. Event Extractor] ──► Uses YAML regex to map text to events (e.g., VERIFICATION_SUCCESS)
+[2. Event Extractor] ──► YAML regex maps text to events
        │
        ├─────────────────────────┐
        ▼                         ▼
 [3. Hard Rule Engine]       [4. ML Classifier]
 (Deterministic)             (Probabilistic)
-- Sequence (A before B)     - TF-IDF + Logistic Regression
-- Deadlines (X within N)    - Detects soft violations (Threats, Abuse)
-- Forbidden (Card numbers)  - Outputs Calibrated Probabilities
+- Sequence (A before B)     - TF-IDF + Logistic Reg
+- Deadlines (X within N)    - Detects soft violations
+- Forbidden (Card numbers)  - Calibrated Probabilities
        │                         │
        └────────────┬────────────┘
                     ▼
              [Final Verdict]
 
-## Tier 1: Deterministic Hard Rules (H1–H6)
+Tier 1: Deterministic Hard Rules (H1–H6)
 Some policies are absolute. The agent must verify identity before disclosing a balance (H1). It must disclose that the call is recorded within the first 3 turns (H2). It must never read a Luhn-valid credit card (H3).
 
 How it works: We use a YAML-driven state machine. If a transcript says "Your balance is 500 rupees" at Turn 3, but "You are verified" at Turn 4, the engine catches the precedence failure and fails the call.
 
 Why: Hard rules are 100% explainable and guarantee zero false negatives for critical safety breaches.
 
-             
