@@ -31,7 +31,7 @@ The pipeline is split into two distinct tiers, ensuring both strict safety and i
                     ▼
              [Final Verdict]
 
-             Tier 1: Deterministic Hard Rules (H1–H6)
+Tier 1: Deterministic Hard Rules (H1–H6)
 Some policies are absolute. The agent must verify identity before disclosing a balance (H1). It must disclose that the call is recorded within the first 3 turns (H2). It must never read a Luhn-valid credit card (H3).
 
 How it works: We use a YAML-driven state machine. If a transcript says "Your balance is 500 rupees" at Turn 3, but "You are verified" at Turn 4, the engine catches the precedence failure and fails the call.
@@ -63,28 +63,35 @@ The test suite (70 passing tests) proves the following invariants:
 
 Determinism: The same transcript will always yield the exact same verdict, regardless of order or batching.
 
-Data Redaction: If a credit card number is detected, the system logs 
-************1111
-. The auditor never leaks PCI data into its own logs.
+Data Redaction: If a credit card number is detected, the system logs ************1111. The auditor never leaks PCI data into its own logs.
 
 Evasion Resistance: The text normalizer defeats Cyrillic homoglyphs, zero-width characters, and spoken digits.
 
 5. Quick Start
+Option 1: Docker (Recommended)
+The fastest way to run the end-to-end benchmark on a clean machine:
 
-```bash
-# Option 1: Using Docker (Recommended)
+bash
+Copy
+Download
 docker build -t yubi-auditor .
 docker run yubi-auditor
-
-# Option 2: Locally with Python 3.12+
+Option 2: Local Python (Linux/macOS)
+bash
+Copy
+Download
 pip install -r requirements.lock
 make test && make run
+Option 3: Local Python (Windows PowerShell)
+Since Windows doesn't natively have make:
 
-# Option 3: Locally without `make` (Windows PowerShell)
+powershell
+Copy
+Download
+pip install -r requirements.lock
 $env:PYTHONPATH="src"
 pytest -q
 python -m yubi_audit.benchmark
-
 6. Project Structure
 policies/events.yaml: Regex definitions mapping text to structured events.
 
