@@ -10,6 +10,7 @@ This system is the **auditor**. It ingests a raw call transcript (JSON), analyze
 ## 2. The Architecture (How it Works)
 The pipeline is split into two distinct tiers, ensuring both strict safety and intelligent semantic analysis:
 
+```text
 [Raw Transcript] 
        │
        ▼
@@ -30,3 +31,4 @@ The pipeline is split into two distinct tiers, ensuring both strict safety and i
                     ▼
              [Final Verdict]
 
+             
