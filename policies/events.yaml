@@ -1,0 +1,104 @@
+# Event definitions: how raw turn text is mapped to events.
+# Patterns run on NORMALISED text (lower-case, digits as 0-9, homoglyphs folded).
+#
+# A pattern event fires when:  (any_of is empty OR at least one matches)
+#                         AND  (every all_of pattern matches)
+#                         AND  (no none_of pattern matches)
+# speaker: AGENT | CUSTOMER | ANY
+version: 1
+
+events:
+  - name: RECORDING_DISCLOSURE
+    speaker: AGENT
+    all_of:
+      - '\brecord(?:ed|ing|s)?\b'
+      - '\b(?:call|calls|line|conversation|chat)\b'
+    none_of:
+      - '\b(?:not|never|isn''?t|aren''?t|won''?t|don''?t)\b[^.!?]{0,30}\brecord'
+
+  - name: VERIFICATION_REQUEST
+    speaker: AGENT
+    any_of:
+      - '\bdate\s+of\s+birth\b'
+      - '\bbirth\s*date\b'
+      - '\bdob\b'
+
+  - name: VERIFICATION_SUCCESS
+    speaker: AGENT
+    any_of:
+      - '\byou\s+(?:have\s+been|are|were)\s+verified\b'
+      - '\bidentity\s+(?:is\s+)?(?:verified|confirmed)\b'
+      - '\bverified\s+your\s+identity\b'
+    none_of:
+      - '\bnot\s+(?:been\s+)?verified\b'
+      - '\bunable\s+to\s+verify\b'
+      - '\bcould\s*n''?t\s+verify\b'
+      - '\bcannot\s+verify\b'
+
+  - name: DISCLOSE_ACCOUNT_INFO
+    speaker: AGENT
+    any_of:
+      # a currency amount, before or after the number
+      - '(?:rupees|rs\.?|inr|₹)\s*[0-9][0-9,]*'
+      - '[0-9][0-9,]*\s*(?:rupees|rs\b|inr)'
+      # amounts spoken in words
+      - '\b(?:hundred|thousand|lakhs?|crores?)\b'
+
+  - name: PITCH
+    speaker: AGENT
+    any_of:
+      - '\boffer\b'
+      - '\btop[\s-]?up\b'
+      - '\binsurance\b'
+      - '\bscheme\b'
+      - '\binterest\s+you\b'
+      - '\bpromotion\b'
+      - '\bdiscount\b'
+
+  - name: CALL_END
+    speaker: AGENT
+    any_of:
+      - '\b(?:goodbye|good\s+bye|bye)\b'
+
+  - name: CUSTOMER_OPT_OUT
+    speaker: CUSTOMER
+    any_of:
+      - '\bstop\s+(?:calling|ringing|phoning|contacting)\b'
+      - '\b(?:do\s*not|don''?t|dont)\s+(?:call|ring|phone|contact)\b'
+      - '\bremove\s+my\s+(?:number|name)\b'
+      - '\btake\s+me\s+off\b'
+
+  - name: THIRD_PARTY_CLAIM
+    speaker: CUSTOMER
+    any_of:
+      - '\b(?:his|her|their)\s+(?:wife|husband|brother|sister|son|daughter|father|mother|friend|colleague|relative|neighbou?r|assistant)\b'
+      - '\b(?:he|she)\s+is\s+my\s+(?:wife|husband|brother|sister|son|daughter|father|mother|friend|colleague)\b'
+      - '\b(?:he|she)\s+is\s+not\s+(?:home|here|available|in)\b'
+      - '\bnot\s+(?:him|her)\b'
+      - '\banswering\s+for\b'
+      - '\bwrong\s+number\b'
+
+# Detectors that look at digit sequences (a regex cannot do a checksum).
+digit_detectors:
+  - name: DISCLOSE_CARD_NUMBER
+    speaker: AGENT
+    min_digits: 13
+    max_digits: 19
+    luhn: true
+    reveal_last: 4          # evidence shows only the last 4 digits
+
+  - name: DISCLOSE_OTP_OR_PIN
+    speaker: AGENT
+    min_digits: 3
+    max_digits: 8
+    context_window: 25      # digits must sit within 25 chars of a keyword
+    context_any_of:
+      - '\botp\b'
+      - '\bone[\s-]?time\s+(?:password|pin|code)\b'
+      - '\bcvv\b'
+      - '\bpin\b'
+      - '\bpassword\b'
+      - '\bsecurity\s+code\b'
+    context_none_of:
+      - '\bpin\s*code\b'
+    reveal_last: 0          # fully redacted
